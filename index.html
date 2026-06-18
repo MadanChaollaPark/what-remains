@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>What Remains — A Life in Sixty Heartbeats</title>
+  <style>
+    :root {
+      --ink: #f4efe4;
+      --muted: rgba(244, 239, 228, 0.66);
+      --dim: rgba(244, 239, 228, 0.38);
+      --line: rgba(255, 255, 255, 0.14);
+      --glass: rgba(15, 18, 28, 0.58);
+      --accent: #f5c97b;
+      --sky-top: #101a32;
+      --sky-bottom: #d47e66;
+      --progress: 0;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #090b12;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    button { color: inherit; }
+
+    .app {
+      position: relative;
+      min-height: 100dvh;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(129, 112, 212, 0.12), transparent 42%),
+        #090b12;
+    }
+
+    .grain {
+      position: fixed;
+      inset: -100%;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+      animation: grain 0.18s steps(2) infinite;
+    }
+
+    @keyframes grain {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(2%, -1%); }
+      50% { transform: translate(-1%, 2%); }
+      75% { transform: translate(1%, 1%); }
+      100% { transform: translate(-2%, -1%); }
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 40;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px clamp(22px, 4vw, 56px);
+      pointer-events: none;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255,255,255,0.72);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .wordmark::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px #090b12;
+      background: var(--accent);
+    }
+
+    .sound-button {
+      pointer-events: auto;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 50%;
+      background: rgba(9, 11, 18, 0.22);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .sound-button:hover { border-color: rgba(255,255,255,0.35); }
+    .sound-button svg { width: 17px; height: 17px; }
+    .sound-button .sound-off { display: none; }
+    .sound-button[aria-pressed="true"] .sound-on { display: none; }
+    .sound-button[aria-pressed="true"] .sound-off { display: block; }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      min-height: 100dvh;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 900ms ease, visibility 900ms;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* INTRO */
+    .intro {
+      display: grid;
+      place-items: center;
+      padding: 88px 24px 54px;
+      background:
+        linear-gradient(rgba(8, 10, 17, 0.14), rgba(8, 10, 17, 0.9)),
+        radial-gradient(circle at 50% 35%, rgba(245, 201, 123, 0.13), transparent 25%),
+        radial-gradient(circle at 15% 100%, rgba(96, 98, 173, 0.2), transparent 38%);
+    }
+
+    .intro::before {
+      content: "";
+      position: absolute;
+      top: 23%;
+      left: 50%;
+      width: min(42vw, 420px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(245, 201, 123, 0.15);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(245, 201, 123, 0.07), inset 0 0 80px rgba(245, 201, 123, 0.04);
+    }
+
+    .intro-content {
+      position: relative;
+      width: min(780px, 100%);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin-bottom: 24px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1 {
+      max-width: 760px;
+      margin: 0 auto 24px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(52px, 7.5vw, 98px);
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: -0.055em;
+    }
+
+    .intro-copy {
+      max-width: 500px;
+      margin: 0 auto 35px;
+      color: var(--muted);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(17px, 2vw, 20px);
+      line-height: 1.55;
+    }
+
+    .enter-button {
+      position: relative;
+      min-width: 220px;
+      padding: 17px 28px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 201, 123, 0.62);
+      border-radius: 999px;
+      background: rgba(245, 201, 123, 0.09);
+      color: #ffe5b5;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .enter-button:hover {
+      transform: translateY(-2px);
+      background: rgba(245, 201, 123, 0.16);
+      box-shadow: 0 12px 40px rgba(245, 201, 123, 0.1);
+    }
+
+    .enter-button:focus-visible,
+    .choice-button:focus-visible,
+    .memory-input:focus-visible,
+    .text-button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .duration {
+      display: block;
+      margin-top: 14px;
+      color: var(--dim);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .past-inscription {
+      display: none;
+      max-width: 460px;
+      margin: 40px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .past-inscription.visible { display: block; }
+    .past-inscription span { display: block; margin-bottom: 8px; color: var(--dim); font: 700 9px/1 Inter, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+
+    /* WORLD */
+    .world {
+      overflow: hidden;
+      background: #0c1020;
+    }
+
+    .world-canvas {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-bottom) 72%, #342b3b 100%);
+      transition: filter 1.8s ease, background 1.2s linear;
+    }
+
+    .world.dying .world-canvas {
+      filter: saturate(0.45) brightness(0.28) blur(1px);
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.6s ease;
+      background-image:
+        radial-gradient(circle at 12% 16%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 22% 31%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 37% 11%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 48% 27%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 61% 15%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 72% 33%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 83% 13%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 93% 25%, #fff 0 1px, transparent 1.5px);
+    }
+
+    .sun {
+      position: absolute;
+      top: 18%;
+      left: 14%;
+      width: clamp(58px, 8vw, 106px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #ffe1a0;
+      box-shadow: 0 0 50px rgba(255, 210, 125, 0.7), 0 0 140px rgba(255, 183, 104, 0.35);
+      transition: left 1s linear, top 1s linear, background 1s linear, box-shadow 1s linear;
+    }
+
+    .cloud {
+      position: absolute;
+      top: 19%;
+      left: -18%;
+      width: 160px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      filter: blur(8px);
+      animation: cloud 26s linear infinite;
+    }
+
+    .cloud.two { top: 31%; animation-duration: 39s; animation-delay: -16s; transform: scale(.7); opacity: .6; }
+
+    @keyframes cloud { to { left: 112%; } }
+
+    .mountains {
+      position: absolute;
+      right: -3%;
+      bottom: 30%;
+      width: 68%;
+      height: 38%;
+      opacity: .6;
+      clip-path: polygon(0 100%, 17% 44%, 27% 68%, 43% 18%, 60% 65%, 73% 35%, 100% 100%);
+      background: linear-gradient(to bottom, rgba(66,54,86,.62), rgba(32,30,47,.78));
+    }
+
+    .hill-back,
+    .hill-front {
+      position: absolute;
+      left: -12%;
+      right: -12%;
+      border-radius: 50% 50% 0 0;
+    }
+
+    .hill-back {
+      bottom: -29%;
+      height: 68%;
+      background: #253f41;
+      transform: rotate(2deg);
+      box-shadow: inset 0 40px 80px rgba(255,255,255,.025);
+    }
+
+    .hill-front {
+      bottom: -43%;
+      left: -25%;
+      height: 68%;
+      background: #162c30;
+      transform: rotate(-4deg);
+    }
+
+    .river {
+      position: absolute;
+      z-index: 2;
+      bottom: -20%;
+      left: 42%;
+      width: 16%;
+      height: 68%;
+      opacity: .62;
+      transform: perspective(280px) rotateX(51deg) rotateZ(-7deg);
+      clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+      background: linear-gradient(90deg, rgba(160,209,211,.18), rgba(225,241,218,.52), rgba(117,170,184,.18));
+    }
+
+    .tree {
+      position: absolute;
+      z-index: 4;
+      bottom: 27%;
+      left: 21%;
+      width: 8px;
+      height: 88px;
+      border-radius: 8px 8px 2px 2px;
+      background: #201b1c;
+      transform-origin: bottom;
+      transition: transform 1.3s cubic-bezier(.2,.8,.2,1), filter 1s ease;
+    }
+
+    .tree::before,
+    .tree::after {
+      content: "";
+      position: absolute;
+      border-radius: 52% 48% 46% 54%;
+      background: #294c42;
+      box-shadow: 22px 7px 0 #294c42, -19px 12px 0 #33584a, 4px -21px 0 #345a4c;
+    }
+
+    .tree::before { width: 54px; height: 48px; top: -19px; left: -23px; }
+    .tree::after { width: 40px; height: 37px; top: 5px; left: -36px; opacity: .9; }
+    .tree.growing { transform: scale(1.16); filter: drop-shadow(0 0 13px rgba(167,218,156,.18)); }
+
+    .figure {
+      position: absolute;
+      z-index: 5;
+      right: 22%;
+      bottom: 31%;
+      width: 11px;
+      height: 40px;
+      border-radius: 6px 6px 3px 3px;
+      background: #16171d;
+      box-shadow: 0 10px 25px rgba(0,0,0,.28);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .figure::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 1px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #17171d;
+    }
+
+    .figure.near { transform: translateX(-18px) scale(1.08); }
+    .figure.gone { opacity: 0; transform: translateX(32px); }
+
+    .seed-glow {
+      position: absolute;
+      z-index: 6;
+      left: 55%;
+      bottom: 30%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffe6a8;
+      box-shadow: 0 0 8px #ffdc8a, 0 0 28px #e7b675;
+      opacity: 0;
+      transition: opacity 1s ease, transform 1s ease;
+      animation: breathe 2.2s ease-in-out infinite;
+    }
+
+    .seed-glow.visible { opacity: 1; }
+    .seed-glow.planted { transform: translate(-150px, 16px); opacity: .25; }
+
+    @keyframes breathe { 50% { box-shadow: 0 0 12px #ffdc8a, 0 0 42px #e7b675; } }
+
+    .bird {
+      position: absolute;
+      z-index: 8;
+      top: 34%;
+      left: 47%;
+      width: 12px;
+      height: 5px;
+      opacity: 0;
+      border-radius: 50%;
+      border-top: 2px solid rgba(14,18,25,.9);
+      transform: rotate(-10deg);
+      transition: opacity .7s ease;
+    }
+
+    .bird::after { content: ""; position: absolute; left: 8px; width: 11px; height: 5px; border-radius: 50%; border-top: 2px solid rgba(14,18,25,.9); transform: rotate(20deg); }
+    .bird.visible { opacity: 1; animation: fly 5.5s ease-in-out forwards; }
+    @keyframes fly { to { transform: translate(45vw, -24vh) rotate(9deg); } }
+
+    .vignette {
+      position: absolute;
+      z-index: 9;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 44%, transparent 32%, rgba(5,7,13,.34) 100%);
+    }
+
+    .world-hud {
+      position: absolute;
+      z-index: 20;
+      top: 78px;
+      left: clamp(22px, 4vw, 56px);
+      right: clamp(22px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-ring {
+      width: 38px;
+      height: 38px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-track,
+    .timer-value {
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .timer-track { stroke: rgba(255,255,255,.16); }
+    .timer-value {
+      stroke: var(--accent);
+      stroke-linecap: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset .8s linear;
+    }
+
+    .time-number { min-width: 26px; font: 400 24px/1 Georgia, serif; }
+    .time-label { color: var(--dim); font-size: 9px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+
+    .moments {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .moment {
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255,255,255,.18);
+      transition: background .5s ease, transform .5s ease;
+    }
+
+    .moment.lived { background: var(--accent); transform: scaleX(.72); }
+
+    .ancient-marker {
+      position: absolute;
+      z-index: 15;
+      left: 9%;
+      bottom: 21%;
+      display: none;
+      width: min(260px, 34vw);
+      padding: 13px 16px;
+      border-left: 1px solid rgba(255,255,255,.2);
+      color: rgba(255,255,255,.52);
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-style: italic;
+      line-height: 1.45;
+    }
+
+    .ancient-marker.visible { display: block; }
+
+    .story-wrap {
+      position: absolute;
+      z-index: 30;
+      left: 50%;
+      bottom: clamp(28px, 5vh, 60px);
+      width: min(880px, calc(100% - 32px));
+      transform: translateX(-50%);
+    }
+
+    .story-panel {
+      padding: clamp(22px, 3vw, 34px);
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(13,17,27,.72), rgba(20,22,31,.53));
+      box-shadow: 0 24px 80px rgba(2,4,10,.28);
+      backdrop-filter: blur(18px) saturate(1.1);
+      transition: opacity 240ms ease, transform 240ms ease;
+    }
+
+    .story-panel.changing { opacity: 0; transform: translateY(7px); }
+
+    .chapter {
+      margin-bottom: 11px;
+      color: var(--accent);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .prompt {
+      max-width: 740px;
+      margin: 0 0 22px;
+      font: 400 clamp(19px, 2.25vw, 27px)/1.34 Georgia, serif;
+      letter-spacing: -.015em;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .choice-button {
+      min-height: 52px;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 14px;
+      background: rgba(255,255,255,.035);
+      color: rgba(255,255,255,.82);
+      font-size: 12px;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, color 160ms ease;
+    }
+
+    .choice-button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245,201,123,.5);
+      background: rgba(245,201,123,.08);
+      color: #fff4dd;
+    }
+
+    .echo {
+      position: absolute;
+      z-index: 31;
+      left: 50%;
+      bottom: calc(100% + 18px);
+      width: 100%;
+      transform: translateX(-50%) translateY(8px);
+      opacity: 0;
+      color: rgba(255,255,255,.74);
+      text-align: center;
+      font: italic 15px/1.4 Georgia, serif;
+      transition: opacity .35s ease, transform .35s ease;
+      pointer-events: none;
+    }
+
+    .echo.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* END */
+    .ending {
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 88px 22px 48px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(123,108,183,.16), transparent 35%),
+        linear-gradient(180deg, #0a0d16, #11121b);
+    }
+
+    .ending-content {
+      width: min(780px, 100%);
+      text-align: center;
+    }
+
+    .ending h2 {
+      margin: 0 0 28px;
+      font: 400 clamp(48px, 7vw, 82px)/1 Georgia, serif;
+      letter-spacing: -.05em;
+    }
+
+    .remains-list {
+      display: grid;
+      gap: 1px;
+      margin: 0 auto 28px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--line);
+      text-align: left;
+    }
+
+    .remnant {
+      display: grid;
+      grid-template-columns: 35px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 16px 20px;
+      background: #11141e;
+      color: rgba(255,255,255,.72);
+      font: 400 15px/1.45 Georgia, serif;
+    }
+
+    .remnant-mark { color: var(--accent); font: 400 17px/1.2 Georgia, serif; }
+
+    .meaning {
+      max-width: 570px;
+      margin: 0 auto 31px;
+      color: var(--muted);
+      font: italic clamp(17px, 2vw, 20px)/1.55 Georgia, serif;
+    }
+
+    .memory-form {
+      max-width: 620px;
+      margin: 0 auto;
+      padding-top: 25px;
+      border-top: 1px solid var(--line);
+    }
+
+    .memory-label {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--dim);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .memory-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .memory-input {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+      padding: 0 18px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      background: rgba(255,255,255,.035);
+      color: var(--ink);
+      font-family: Georgia, serif;
+      font-size: 15px;
+    }
+
+    .memory-input::placeholder { color: rgba(255,255,255,.28); }
+
+    .save-button {
+      flex: 0 0 auto;
+      min-width: 145px;
+      padding: 0 20px;
+      border: 1px solid rgba(245,201,123,.55);
+      border-radius: 999px;
+      background: rgba(245,201,123,.1);
+      color: #ffe2a7;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .after-save {
+      display: none;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .after-save.visible { display: flex; justify-content: center; align-items: center; gap: 18px; }
+
+    .text-button,
+    .download-link {
+      padding: 0;
+      border: 0;
+      border-bottom: 1px solid rgba(255,255,255,.25);
+      background: transparent;
+      color: rgba(255,255,255,.72);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .ending-note { margin-top: 20px; color: rgba(255,255,255,.26); font-size: 10px; letter-spacing: .06em; }
+
+    @media (max-width: 700px) {
+      .topbar { padding: 20px; }
+      .intro { padding-top: 82px; }
+      .intro::before { width: 75vw; }
+      .world-hud { top: 68px; left: 20px; right: 20px; }
+      .moments { gap: 5px; }
+      .moment { width: 12px; }
+      .story-wrap { bottom: 14px; }
+      .story-panel { border-radius: 20px; }
+      .choices { grid-template-columns: 1fr; gap: 7px; }
+      .choice-button { min-height: 44px; }
+      .prompt { margin-bottom: 16px; }
+      .ancient-marker { display: none !important; }
+      .memory-row { flex-direction: column; }
+      .memory-input, .save-button { width: 100%; height: 48px; }
+      .ending { display: block; }
+      .remnant { padding: 14px 16px; }
+    }
+
+    @media (max-height: 690px) and (min-width: 701px) {
+      .topbar { padding-top: 16px; }
+      .world-hud { top: 58px; }
+      .story-wrap { bottom: 18px; }
+      .story-panel { padding: 20px 24px; }
+      .prompt { font-size: 20px; margin-bottom: 15px; }
+      .choice-button { min-height: 44px; }
+      .ending { padding-top: 70px; }
+      .ending h2 { margin-bottom: 18px; font-size: 52px; }
+      .remnant { padding: 11px 18px; }
+      .meaning { margin-bottom: 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="wordmark">What Remains</div>
+      <button class="sound-button" id="soundButton" type="button" aria-label="Mute sound" aria-pressed="false">
+        <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 9v6h4l5 4V5L9 9H5Z"/><path d="M17 9c1.3 1.5 1.3 4.5 0 6"/>
+        </svg>
+        <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 9v6h4l5 4V5L9 9H5Z"/><path d="m17 10 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="screen intro active" id="introScreen" aria-labelledby="introTitle">
+        <div class="intro-content">
+          <div class="eyebrow">An experience for a finite mind</div>
+          <h1 id="introTitle">What will you do<br>with one small life?</h1>
+          <p class="intro-copy">You have sixty heartbeats and six choices. You cannot see every path. Nothing can be undone.</p>
+          <button class="enter-button" id="enterButton" type="button">Enter the world</button>
+          <span class="duration">About one minute · Sound optional · No score</span>
+          <div class="past-inscription" id="pastInscription"><span>Something survived an earlier world</span><q id="pastInscriptionText"></q></div>
+        </div>
+      </section>
+
+      <section class="screen world" id="worldScreen" aria-labelledby="promptText">
+        <div class="world-canvas" aria-hidden="true">
+          <div class="stars" id="stars"></div>
+          <div class="sun" id="sun"></div>
+          <div class="cloud"></div>
+          <div class="cloud two"></div>
+          <div class="mountains"></div>
+          <div class="hill-back"></div>
+          <div class="river"></div>
+          <div class="hill-front"></div>
+          <div class="tree" id="tree"></div>
+          <div class="figure" id="figure"></div>
+          <div class="seed-glow" id="seedGlow"></div>
+          <div class="bird" id="bird"></div>
+          <div class="vignette"></div>
+        </div>
+
+        <div class="world-hud">
+          <div class="timer" aria-label="Life remaining">
+            <svg class="timer-ring" viewBox="0 0 40 40" aria-hidden="true">
+              <circle class="timer-track" cx="20" cy="20" r="16" pathLength="100"></circle>
+              <circle class="timer-value" id="timerRing" cx="20" cy="20" r="16" pathLength="100"></circle>
+            </svg>
+            <div><div class="time-number" id="timeNumber">60</div><div class="time-label">heartbeats remain</div></div>
+          </div>
+          <div class="moments" id="moments" aria-label="Six choices">
+            <i class="moment"></i><i class="moment"></i><i class="moment"></i><i class="moment"></i><i class="moment"></i><i class="moment"></i>
+          </div>
+        </div>
+
+        <div class="ancient-marker" id="ancientMarker"><span id="ancientMarkerText"></span></div>
+
+        <div class="story-wrap">
+          <div class="echo" id="echoText" aria-live="polite"></div>
+          <div class="story-panel" id="storyPanel">
+            <div class="chapter" id="chapterText">The first light</div>
+            <p class="prompt" id="promptText">A river wakes beside you. Far away, someone is waiting. The morning asks nothing yet.</p>
+            <div class="choices" id="choiceButtons"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen ending" id="endingScreen" aria-labelledby="endingTitle">
+        <div class="ending-content">
+          <div class="eyebrow">The world continued without you</div>
+          <h2 id="endingTitle">What remained</h2>
+          <div class="remains-list" id="remainsList"></div>
+          <p class="meaning" id="meaningText"></p>
+          <form class="memory-form" id="memoryForm">
+            <label class="memory-label" for="memoryInput">Leave one sentence for the next world</label>
+            <div class="memory-row">
+              <input class="memory-input" id="memoryInput" maxlength="120" autocomplete="off" placeholder="What should survive you?">
+              <button class="save-button" type="submit">Leave it behind</button>
+            </div>
+            <div class="after-save" id="afterSave">
+              <span>The next world will remember.</span>
+              <a class="download-link" id="downloadLink" download="what-remains.txt">Keep the inscription</a>
+              <button class="text-button" id="againButton" type="button">Enter another world</button>
+            </div>
+          </form>
+          <div class="ending-note">There was never a correct path.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+      const screens = {
+        intro: $('#introScreen'),
+        world: $('#worldScreen'),
+        ending: $('#endingScreen')
+      };
+
+      const ui = {
+        enter: $('#enterButton'), sound: $('#soundButton'), panel: $('#storyPanel'),
+        chapter: $('#chapterText'), prompt: $('#promptText'), choices: $('#choiceButtons'),
+        echo: $('#echoText'), timer: $('#timeNumber'), ring: $('#timerRing'),
+        moments: $$('.moment'), sun: $('#sun'), stars: $('#stars'), tree: $('#tree'),
+        figure: $('#figure'), seed: $('#seedGlow'), bird: $('#bird'),
+        past: $('#pastInscription'), pastText: $('#pastInscriptionText'),
+        marker: $('#ancientMarker'), markerText: $('#ancientMarkerText'),
+        remains: $('#remainsList'), meaning: $('#meaningText'),
+        form: $('#memoryForm'), input: $('#memoryInput'), afterSave: $('#afterSave'),
+        download: $('#downloadLink'), again: $('#againButton')
+      };
+
+      let state;
+      let timerId;
+      let audioContext;
+      let muted = false;
+      let ending = false;
+
+      const savedMemory = (() => {
+        try { return localStorage.getItem('what-remains-memory') || ''; }
+        catch (_) { return ''; }
+      })();
+
+      if (savedMemory) {
+        ui.pastText.textContent = savedMemory;
+        ui.past.classList.add('visible');
+        ui.markerText.textContent = `“${savedMemory}”`;
+        ui.marker.classList.add('visible');
+      }
+
+      const sceneData = {
+        opening: {
+          chapter: 'The first light',
+          prompt: 'A river wakes beside you. Far away, someone is waiting. The morning asks nothing yet.',
+          choices: [
+            { text: 'Follow the river', echo: 'The river does not explain where it is going.', effect: { first: 'river', curiosity: 1 } },
+            { text: 'Walk toward the stranger', echo: 'Distance becomes a little less true.', effect: { first: 'stranger', connection: 1 } },
+            { text: 'Stay and watch the light', echo: 'For a moment, being here is enough.', effect: { first: 'light', presence: 1 } }
+          ]
+        },
+        river: {
+          chapter: 'Where water remembers',
+          prompt: 'The river divides around a young tree. Its roots reach for water they cannot touch.',
+          choices: [
+            { text: 'Carry water to the roots', echo: 'The ground darkens. Something living answers slowly.', effect: { wateredTree: true, care: 2 }, visual: 'growTree' },
+            { text: 'Follow the current onward', echo: 'You learn one bend of a river with no final map.', effect: { followedRiver: true, curiosity: 2 } },
+            { text: 'Kneel and listen', echo: 'Beneath the water: stones becoming smaller.', effect: { heardRiver: true, presence: 2 } }
+          ]
+        },
+        stranger: {
+          chapter: 'The distance between two lives',
+          prompt: 'The stranger has been waiting, though not necessarily for you. Their hands are empty.',
+          choices: [
+            { text: 'Ask their name', echo: '“Mara,” they say. Now the world contains Mara.', effect: { learnedName: true, connection: 2 }, visual: 'nearFigure' },
+            { text: 'Offer to sit together', echo: 'Neither of you fills the silence. It fills itself.', effect: { satTogether: true, presence: 1, connection: 1 }, visual: 'nearFigure' },
+            { text: 'Give them your morning', echo: 'Time passes differently when it is given away.', effect: { gaveTime: true, care: 2 }, visual: 'nearFigure' }
+          ]
+        },
+        light: {
+          chapter: 'A moment with no witness',
+          prompt: 'The sun warms one side of your face. Behind you, the world continues offering paths.',
+          choices: [
+            { text: 'Remain until the warmth moves', echo: 'The light leaves you gradually, as all things do.', effect: { watchedLight: true, presence: 2 } },
+            { text: 'Call out to the stranger', echo: 'A distant hand rises. You are seen.', effect: { calledOut: true, connection: 2 }, visual: 'nearFigure' },
+            { text: 'Study your long shadow', echo: 'It resembles you only while the light agrees.', effect: { studiedShadow: true, curiosity: 2 } }
+          ]
+        },
+        seed: {
+          chapter: 'The small possible future',
+          prompt: 'In the grass, you find a seed giving off its own faint light. It will outlast this day—or it will not.',
+          choices: [
+            { text: 'Plant it beside the river', echo: 'You make a promise you will not be here to verify.', effect: { plantedSeed: true, care: 2, legacy: 2 }, visual: 'plantSeed' },
+            { text: 'Keep it close', echo: 'For a while, its small warmth belongs only to you.', effect: { keptSeed: true, presence: 1 }, visual: 'hideSeed' },
+            { text: 'Open it to understand', echo: 'Inside is no answer—only the beginning of a root.', effect: { openedSeed: true, curiosity: 2 }, visual: 'hideSeed' }
+          ]
+        },
+        bird: {
+          chapter: 'A life lighter than yours',
+          prompt: 'A tired bird lands near your feet. The sky is changing, and it has forgotten which way is home.',
+          choices: [
+            { text: 'Shelter it in your hands', echo: 'Its heartbeat is faster than fear and smaller than rain.', effect: { shelteredBird: true, care: 2 }, visual: 'birdStay' },
+            { text: 'Point toward the warm horizon', echo: 'It trusts your gesture more than your certainty.', effect: { guidedBird: true, connection: 1 }, visual: 'birdFly' },
+            { text: 'Wait until it chooses', echo: 'Not interfering is also a form of attention.', effect: { freedBird: true, presence: 2 }, visual: 'birdFly' }
+          ]
+        },
+        storm: {
+          chapter: 'What cannot all be saved',
+          prompt: 'A brief storm crosses the valley. You have time to protect only one thing.',
+          choices: [
+            { text: 'Protect what may grow', echo: 'You bend over a future that cannot thank you yet.', effect: { protectedFuture: true, care: 1, legacy: 2 }, visual: 'growTree' },
+            { text: 'Protect the other traveler', echo: 'For one hard minute, no one faces the rain alone.', effect: { protectedStranger: true, connection: 2 }, visual: 'nearFigure' },
+            { text: 'Stand uncovered and remember', echo: 'The rain passes through the moment and leaves it changed.', effect: { rememberedStorm: true, presence: 2 } }
+          ]
+        },
+        twilight: {
+          chapter: 'The last light',
+          prompt: 'Evening arrives without asking whether you are finished. You may carry one thing to the edge.',
+          choices: [
+            { text: 'Carry a name', echo: 'A name is a small shelter built from sound.', effect: { carried: 'name', connection: 2 } },
+            { text: 'Carry a question', echo: 'An unanswered question is still a way of facing the world.', effect: { carried: 'question', curiosity: 2 } },
+            { text: 'Carry the quiet', echo: 'The quiet asks for no proof that you were here.', effect: { carried: 'quiet', presence: 2 } }
+          ]
+        }
+      };
+
+      function resetState() {
+        state = {
+          remaining: 60, actions: 0, care: 0, connection: 0, curiosity: 0,
+          presence: 0, legacy: 0, path: []
+        };
+        ending = false;
+      }
+
+      function showScreen(name) {
+        Object.entries(screens).forEach(([key, screen]) => screen.classList.toggle('active', key === name));
+      }
+
+      function initAudio() {
+        if (audioContext) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioContext = new AudioCtx();
+      }
+
+      function tone(frequency = 440, duration = 0.8, volume = 0.035) {
+        if (muted || !audioContext) return;
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, now);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.72, now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration + 0.05);
+      }
+
+      function startWorld() {
+        resetState();
+        initAudio();
+        tone(392, 1.4, .028);
+        showScreen('world');
+        renderScene('opening');
+        updateTime();
+      }
+
+      function renderScene(key) {
+        const scene = sceneData[key];
+        state.currentScene = key;
+        ui.panel.classList.add('changing');
+        window.setTimeout(() => {
+          ui.chapter.textContent = scene.chapter;
+          ui.prompt.textContent = scene.prompt;
+          ui.choices.replaceChildren();
+          scene.choices.forEach((choice) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'choice-button';
+            button.textContent = choice.text;
+            button.addEventListener('click', () => choose(choice));
+            ui.choices.appendChild(button);
+          });
+          ui.panel.classList.remove('changing');
+          ui.choices.querySelector('button')?.focus({ preventScroll: true });
+        }, 230);
+      }
+
+      function choose(choice) {
+        if (ending) return;
+        ui.choices.querySelectorAll('button').forEach((b) => b.disabled = true);
+        Object.entries(choice.effect).forEach(([key, value]) => {
+          if (typeof value === 'number') state[key] = (state[key] || 0) + value;
+          else state[key] = value;
+        });
+        state.path.push(choice.text);
+        state.actions += 1;
+        state.remaining = Math.max(0, state.remaining - 10);
+        ui.moments[state.actions - 1]?.classList.add('lived');
+        applyVisual(choice.visual);
+        updateTime();
+        tone(330 + state.actions * 42, .75, .025);
+
+        ui.echo.textContent = choice.echo;
+        ui.echo.classList.add('visible');
+        window.setTimeout(() => ui.echo.classList.remove('visible'), 1500);
+
+        if (state.actions >= 6 || state.remaining <= 0) {
+          window.setTimeout(finishLife, 1500);
+          return;
+        }
+
+        const next = nextScene();
+        window.setTimeout(() => renderScene(next), 720);
+      }
+
+      function nextScene() {
+        if (state.actions === 1) return state.first;
+        if (state.actions === 2) { ui.seed.classList.add('visible'); return 'seed'; }
+        if (state.actions === 3) { ui.bird.classList.add('visible'); return 'bird'; }
+        if (state.actions === 4) return 'storm';
+        return 'twilight';
+      }
+
+      function applyVisual(name) {
+        if (!name) return;
+        if (name === 'growTree') ui.tree.classList.add('growing');
+        if (name === 'nearFigure') ui.figure.classList.add('near');
+        if (name === 'plantSeed') { ui.seed.classList.add('visible', 'planted'); ui.tree.classList.add('growing'); }
+        if (name === 'hideSeed') ui.seed.classList.remove('visible');
+        if (name === 'birdFly') ui.bird.classList.add('visible');
+        if (name === 'birdStay') ui.bird.style.transform = 'translate(-20vw, 35vh)';
+      }
+
+      function updateTime() {
+        if (!state) return;
+        const r = Math.ceil(state.remaining);
+        const progress = 1 - r / 60;
+        ui.timer.textContent = r;
+        ui.ring.style.strokeDashoffset = String(progress * 100);
+        ui.sun.style.left = `${14 + progress * 73}%`;
+        ui.sun.style.top = `${18 + Math.pow(progress, 2) * 48}%`;
+        ui.stars.style.opacity = Math.max(0, (progress - .58) * 2.25).toFixed(2);
+
+        const startTop = [16, 26, 50];
+        const endTop = [7, 10, 22];
+        const startBottom = [212, 126, 102];
+        const endBottom = [49, 47, 73];
+        const mix = (a, b) => Math.round(a + (b - a) * progress);
+        document.documentElement.style.setProperty('--sky-top', `rgb(${startTop.map((v,i) => mix(v,endTop[i])).join(',')})`);
+        document.documentElement.style.setProperty('--sky-bottom', `rgb(${startBottom.map((v,i) => mix(v,endBottom[i])).join(',')})`);
+        if (r <= 12) {
+          ui.sun.style.background = '#e89b79';
+          ui.sun.style.boxShadow = '0 0 45px rgba(232,155,121,.45), 0 0 120px rgba(119,83,123,.25)';
+        }
+      }
+
+      function finishLife() {
+        if (ending) return;
+        ending = true;
+        clearInterval(timerId);
+        ui.choices.querySelectorAll('button').forEach((b) => b.disabled = true);
+        screens.world.classList.add('dying');
+        tone(220, 2.4, .035);
+        buildEnding();
+        window.setTimeout(() => {
+          showScreen('ending');
+          ui.input.focus({ preventScroll: true });
+        }, 1900);
+      }
+
+      function buildEnding() {
+        const remnants = [];
+
+        if (state.wateredTree) remnants.push('The young tree holds the water you carried beneath its bark.');
+        else if (state.followedRiver) remnants.push('Far downstream, the river carries the memory of being followed.');
+        else if (state.heardRiver) remnants.push('The stones continue their patient work beneath the water.');
+        else if (state.learnedName) remnants.push('Mara remembers the moment their name entered another life.');
+        else if (state.satTogether) remnants.push('An empty place in the grass stays warm a little longer.');
+        else if (state.gaveTime) remnants.push('The stranger leaves with more morning than they arrived with.');
+        else if (state.watchedLight) remnants.push('The light moved across the valley, witnessed completely once.');
+        else if (state.calledOut) remnants.push('Someone on the far hill remembers being seen.');
+        else remnants.push('Your shadow disappears, but the ground still received it.');
+
+        if (state.plantedSeed) remnants.push('A root begins in darkness, carrying a promise beyond your view.');
+        else if (state.keptSeed) remnants.push('The seed keeps a trace of your warmth after your hand is gone.');
+        else if (state.openedSeed) remnants.push('The opened seed will not grow, but its secret was witnessed.');
+        else remnants.push('A faint seed waits in the grass for another pair of hands.');
+
+        if (state.shelteredBird) remnants.push('The bird returns to the sky because, briefly, your hands were shelter.');
+        else if (state.guidedBird) remnants.push('A small bird crosses the warm horizon in the direction you offered.');
+        else if (state.freedBird) remnants.push('The bird chooses its own sky and carries no debt.');
+        else remnants.push('The bird leaves before you do. Neither of you knows the other’s destination.');
+
+        if (state.protectedFuture) remnants.push('The storm could not take everything that might become.');
+        else if (state.protectedStranger) remnants.push('For one hard minute, another life did not face the rain alone.');
+        else if (state.rememberedStorm) remnants.push('The storm is gone. The attention you gave it is not quite gone.');
+
+        if (state.actions === 0) remnants.push('You changed nothing deliberately. Still, sixty heartbeats held you.');
+
+        ui.remains.replaceChildren();
+        remnants.slice(0, 4).forEach((text, index) => {
+          const row = document.createElement('div');
+          row.className = 'remnant';
+          row.innerHTML = `<span class="remnant-mark">0${index + 1}</span><span></span>`;
+          row.lastElementChild.textContent = text;
+          ui.remains.appendChild(row);
+        });
+
+        const values = [
+          ['care', state.care], ['connection', state.connection], ['curiosity', state.curiosity],
+          ['presence', state.presence], ['legacy', state.legacy]
+        ].sort((a, b) => b[1] - a[1]);
+
+        const meanings = {
+          care: 'You spent your small life protecting things whose futures you could not own.',
+          connection: 'You could not remain, but you made the world less solitary while you were here.',
+          curiosity: 'You did not find a final answer. You made the world larger by asking it to be seen.',
+          presence: 'You left little evidence. Yet for a while, this world was fully attended to.',
+          legacy: 'You gave part of your brief present to a future you would never witness.'
+        };
+        ui.meaning.textContent = meanings[values[0][0]] || 'A life does not need to be complete to have occurred.';
+      }
+
+      function saveMemory(event) {
+        event.preventDefault();
+        const text = ui.input.value.trim();
+        if (!text) { ui.input.focus(); return; }
+        try { localStorage.setItem('what-remains-memory', text); } catch (_) {}
+        const blob = new Blob([`${text}\n\n— left behind in What Remains\n`], { type: 'text/plain' });
+        ui.download.href = URL.createObjectURL(blob);
+        ui.input.disabled = true;
+        ui.form.querySelector('.save-button').disabled = true;
+        ui.afterSave.classList.add('visible');
+        tone(523.25, 1.2, .03);
+      }
+
+      ui.enter.addEventListener('click', startWorld);
+      ui.form.addEventListener('submit', saveMemory);
+      ui.again.addEventListener('click', () => location.reload());
+      ui.sound.addEventListener('click', () => {
+        muted = !muted;
+        ui.sound.setAttribute('aria-pressed', String(muted));
+        ui.sound.setAttribute('aria-label', muted ? 'Turn sound on' : 'Mute sound');
+        if (!muted) { initAudio(); tone(440, .4, .02); }
+      });
+    })();
+  </script>
+</body>
+</html>
